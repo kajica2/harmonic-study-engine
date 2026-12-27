@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Harmonic Study Engine</title>
+    <script>
+      const _fetch = window.fetch;
+      Object.defineProperty(window, 'fetch', {
+        configurable: true,
+        get: () => _fetch,
+        set: (val) => {
+          Object.defineProperty(window, 'fetch', {
+            value: val,
+            configurable: true,
+            writable: true
+          });
+        }
+      });
+    </script>
+    <script type="module" crossorigin src="/harmonic-study-engine/assets/index-DQ6tD7KX.js"></script>
+    <link rel="modulepreload" crossorigin href="/harmonic-study-engine/assets/react-DZg27642.js">
+    <link rel="modulepreload" crossorigin href="/harmonic-study-engine/assets/publish-Dp6VhOvw.js">
+    <link rel="modulepreload" crossorigin href="/harmonic-study-engine/assets/ui-ApO43mVR.js">
+    <link rel="modulepreload" crossorigin href="/harmonic-study-engine/assets/midi-C2BgRV7z.js">
+    <link rel="modulepreload" crossorigin href="/harmonic-study-engine/assets/score-Ddz6OXeE.js">
+    <link rel="stylesheet" crossorigin href="/harmonic-study-engine/assets/index-B6rEvIVi.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
