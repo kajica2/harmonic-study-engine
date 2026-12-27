@@ -34,7 +34,7 @@ import "./index.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary scope="App">
-      {isPlayRoute(window.location.pathname) ? <PlaySurface /> : <App />}
+      {isPlayRoute(window.location.pathname.slice(import.meta.env.BASE_URL.length - 1)) ? <PlaySurface /> : <App />}
     </ErrorBoundary>
   </StrictMode>,
 );
