@@ -36,12 +36,12 @@ export default function LearningSurface() {
     () => createProgressRepository(() => window.localStorage, LESSON_IDS),
     [],
   );
-  const [state, setState] = useState<LearningState>(
-    () => progressRepository.load().state,
-  );
+  const [initialLoad] = useState(() => progressRepository.load());
+  const [state, setState] = useState<LearningState>(initialLoad.state);
+  const [recovering, setRecovering] = useState(initialLoad.status === "invalid");
   const [view, setView] = useState<View>("home");
   const [filter, setFilter] = useState<Level | "all">("all");
-  const [storageOK, setStorageOK] = useState(true);
+  const [storageOK, setStorageOK] = useState(initialLoad.status !== "invalid");
   const [message, setMessage] = useState("");
   const [bpm, setBpm] = useState(
     LESSONS.find((l) => l.id === state.selectedLesson)?.bpm ?? 72,
@@ -67,8 +67,9 @@ export default function LearningSurface() {
   const roles = ROLE_LABELS[locale];
 
   useEffect(() => {
+    if (recovering) return;
     setStorageOK(progressRepository.save(state));
-  }, [state, progressRepository]);
+  }, [state, progressRepository, recovering]);
   useEffect(() => {
     const previousTitle = document.title;
     const previousLanguage = document.documentElement.lang;
@@ -160,6 +161,19 @@ export default function LearningSurface() {
       setMessage(t.audioError);
     }
   }
+  // Recovering practice remains in memory until the learner deliberately
+  // replaces the unreadable record or restores a compatible backup.
+  function replaceUnreadableRecord() {
+    if (!window.confirm(t.recoveryConfirm)) return;
+    if (progressRepository.save(state)) {
+      setRecovering(false);
+      setStorageOK(true);
+      setMessage(t.recoveryDone);
+    } else {
+      setStorageOK(false);
+      setMessage(t.unsaved);
+    }
+  }
   function exportBackup() {
     const url = URL.createObjectURL(
       new Blob([progressRepository.backup(state)], {
@@ -181,7 +195,14 @@ export default function LearningSurface() {
       stop();
       setState(parsed);
       setBpm(LESSONS.find((l) => l.id === parsed.selectedLesson)?.bpm ?? 72);
-      setMessage(COPY[parsed.profile.locale].importDone);
+      if (recovering) {
+        const saved = progressRepository.save(parsed);
+        setStorageOK(saved);
+        if (saved) setRecovering(false);
+        setMessage(saved ? COPY[parsed.profile.locale].importDone : COPY[parsed.profile.locale].unsaved);
+      } else {
+        setMessage(COPY[parsed.profile.locale].importDone);
+      }
     } catch {
       setMessage(t.importError);
     } finally {
@@ -823,6 +844,17 @@ export default function LearningSurface() {
                 />
               </section>
             </>
+          )}
+          {recovering && (
+            <section className="ue-media-note ue-storage-warning" role="alert">
+              <p>{t.recoveryNotice}</p>
+              <button className="ue-secondary" onClick={replaceUnreadableRecord}>
+                {t.recoveryReplace}
+              </button>
+              <button className="ue-secondary" onClick={() => navigate("progress")}>
+                {t.progress}
+              </button>
+            </section>
           )}
           <div role="status" className="ue-status">
             {message}
