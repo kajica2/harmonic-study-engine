@@ -192,3 +192,52 @@ test("storage failure leaves practice usable and offers a downloadable backup", 
     "Keep this take in mind.",
   );
 });
+
+test("invalid saved practice is preserved until explicit recovery", async ({ page }) => {
+  const key = "hse.ultimate.learning.v1";
+  const raw = '{"version":99,"practice":"preserve this"}';
+  await page.addInitScript(({ key, raw }) => {
+    if (!sessionStorage.getItem("learning-recovery-seeded")) {
+      localStorage.setItem(key, raw);
+      sessionStorage.setItem("learning-recovery-seeded", "yes");
+    }
+  }, { key, raw });
+  await page.goto("/learn");
+  await expect(page.getByRole("alert")).toContainText("original record is preserved");
+  await page.getByRole("button", { name: "Continue practice", exact: true }).click();
+  await page.getByLabel("What did you hear?").fill("New unsaved reflection");
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download practice backup", exact: true }).click();
+  expect((await download).suggestedFilename()).toBe("ultimate-exercise-practice.json");
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("original record is preserved");
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  await page.getByLabel("Language", { exact: true }).selectOption("sr-Latn");
+  await expect(page.getByRole("alert")).toContainText("Originalni zapis je sačuvan");
+  page.once("dialog", dialog => dialog.dismiss());
+  await page.getByRole("button", { name: "Zameni sačuvane podatke trenutnim vežbanjem" }).click();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Zameni sačuvane podatke trenutnim vežbanjem" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(JSON.parse((await page.evaluate(key => localStorage.getItem(key), key))!).version).toBe(1);
+});
+
+test("compatible backup explicitly restores invalid saved practice", async ({ page }) => {
+  const key = "hse.ultimate.learning.v1";
+  const raw = "{unreadable";
+  await page.addInitScript(({ key, raw }) => {
+    localStorage.setItem(key, raw);
+  }, { key, raw });
+  await page.goto("/learn");
+  await page.getByRole("button", { name: "My progress", exact: true }).first().click();
+  const input = page.getByLabel("Restore practice backup", { exact: true });
+  await input.setInputFiles({name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"version":99}')});
+  await expect(page.getByRole("status")).toContainText("not a compatible");
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  await input.setInputFiles({name: "compatible.json", mimeType: "application/json", buffer: Buffer.from('{"version":1,"profile":{"locale":"en"}}')});
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("Practice backup restored");
+  expect(JSON.parse((await page.evaluate(key => localStorage.getItem(key), key))!).version).toBe(1);
+});
