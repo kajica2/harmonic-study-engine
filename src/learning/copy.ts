@@ -68,6 +68,10 @@ const en = {
   progressIntro:
     "Your steps and reflections stay in this browser. A checked box means you practiced it; it does not certify mastery.",
   noProgress: "Your first discovery starts with a lesson.",
+  recoveryNotice: "Saved practice data is unreadable or incompatible. The original record is preserved. Current changes stay in this visit; download them or restore a compatible backup before replacing the saved data.",
+  recoveryReplace: "Replace saved data with current practice",
+  recoveryConfirm: "Replace the unreadable saved practice with your current practice? The previous record will be overwritten.",
+  recoveryDone: "Current practice saved. Recovery is complete.",
   export: "Download practice backup",
   import: "Restore practice backup",
   importDone: "Practice backup restored.",
@@ -156,6 +160,10 @@ const sr: typeof en = {
   progressIntro:
     "Koraci i beleške ostaju u ovom pregledaču. Oznaka znači da si vežbao, a ne da je znanje potvrđeno.",
   noProgress: "Prvo otkriće počinje lekcijom.",
+  recoveryNotice: "Sačuvani podaci o vežbanju nisu čitljivi ili nisu kompatibilni. Originalni zapis je sačuvan. Trenutne izmene ostaju samo tokom ove posete; preuzmi ih ili vrati kompatibilnu rezervnu kopiju pre zamene.",
+  recoveryReplace: "Zameni sačuvane podatke trenutnim vežbanjem",
+  recoveryConfirm: "Zameniti nečitljiv zapis trenutnim vežbanjem? Prethodni zapis će biti prepisan.",
+  recoveryDone: "Trenutno vežbanje je sačuvano. Oporavak je završen.",
   export: "Preuzmi rezervnu kopiju",
   import: "Vrati rezervnu kopiju",
   importDone: "Rezervna kopija je vraćena.",
