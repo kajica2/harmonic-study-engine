@@ -33,6 +33,12 @@ jobs:
           cp dist/index.html dist/play/index.html
           test -s dist/rnn-engine.bundle.js
           echo "$GITHUB_SHA" > dist/revision.txt
+      - name: Smoke test the Pages artifact in Chromium
+        run: |
+          npx playwright install --with-deps chromium
+          mkdir -p .pages-preview
+          ln -s "$PWD/dist" ".pages-preview/${GITHUB_REPOSITORY#*/}"
+          PAGES_BASE="/${GITHUB_REPOSITORY#*/}/" npx playwright test e2e/play-route.spec.ts
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

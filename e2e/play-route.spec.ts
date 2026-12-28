@@ -27,6 +27,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { ideaFromChord } from "../engine/core/idea";
 
 test.setTimeout(90_000);
+const home = process.env.PAGES_BASE || "/";
+const playPath = home === "/" ? "/play" : `${home}play/`;
 
 function encodeIdeaParam(idea: ReturnType<typeof ideaFromChord>): string {
   // The shipped scheme (ideaShare.ts is byte-compatible with it):
@@ -36,7 +38,7 @@ function encodeIdeaParam(idea: ReturnType<typeof ideaFromChord>): string {
 
 async function armedPage(page: Page): Promise<string> {
   const idea = ideaFromChord("etude", "Cmaj7", 1_700_000_000_000, 0);
-  await page.goto(`/play?idea=${encodeIdeaParam(idea)}`);
+  await page.goto(`${playPath}?idea=${encodeIdeaParam(idea)}`);
   await expect(page.getByTestId("play-surface")).toBeVisible({
     timeout: 10_000,
   });
@@ -73,16 +75,16 @@ test("/play armed -> playing through the shipped machinery; one click is the ges
 test("/play empty honesty: bare + garbage degrade to the CTA, and the CTA lands in the App", async ({
   page,
 }) => {
-  await page.goto("/play");
+  await page.goto(playPath);
   await expect(page.getByTestId("play-empty")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByTestId("play-open-app")).toHaveAttribute("href", "/");
+  await expect(page.getByTestId("play-open-app")).toHaveAttribute("href", home);
   await page.getByTestId("play-open-app").click();
   // Plain document navigation - the real App boots (mode gate).
   await expect(page.getByText("Choose a mastermind")).toBeVisible({
     timeout: 10_000,
   });
 
-  await page.goto("/play?idea=%25%25%25garbage%25%25%25");
+  await page.goto(`${playPath}?idea=%25%25%25garbage%25%25%25`);
   await expect(page.getByTestId("play-empty")).toBeVisible({
     timeout: 10_000,
   });

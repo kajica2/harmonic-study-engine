@@ -38,3 +38,4 @@ playwright/.cache/
 # from dist/rnn-engine.bundle.js after the build step in vercel.json
 # runs in CI. Source-of-truth is src/rnn-engine.ts.
 /public/rnn-engine.bundle.js
+/.pages-preview/

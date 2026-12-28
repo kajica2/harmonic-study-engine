@@ -20,7 +20,7 @@
  * States: ARMED (playable kind) / PLAYING (Stop; auto-return to
  * Replay on end - the data-preview pattern) / EMPTY (missing,
  * malformed, or the scale/seed carve - idea summary if decodable +
- * the honest CTA line + a plain <a href="/"> into the full app).
+ * the honest CTA line + a project-relative link into the full app).
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -149,7 +149,7 @@ export const PlaySurface: React.FC = () => {
         )}
         {phase !== "playing" && (
           <a
-            href="/"
+            href={import.meta.env.BASE_URL}
             data-testid="play-open-app"
             className="text-sm t-mono text-[color:var(--color-brand)] hover:underline"
           >
