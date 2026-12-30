@@ -1,5 +1,25 @@
 # Future Planning — Harmonic Study Engine
 
+## Learning and teaching proposal
+
+The [learning and teaching plan](docs/learning/README.md) builds on
+[PRD-001](docs/PRD-001.md). It connects the existing modes with a proposed
+guided entry, while preserving direct access to the studio. The dates and
+[pilot targets](docs/learning/README.md#pilot-measures) are planning assumptions.
+
+| PRD area | Next decision | Evidence to collect |
+| --- | --- | --- |
+| Phase 6, pedagogy | Test [one exercise across two lessons](docs/learning/teaching-pilot.md). | Can the learner control a new ending without another demonstration? |
+| Phase 7, practice | [Preserve the learner’s place](docs/learning/README.md#first-engineering-task) before adding optional recording. | Check the chosen tempo, step and language after leaving and returning. Test recovery without overwriting an unreadable save. |
+| Phase 8, sharing and export | Start with the [printable student card](docs/learning/HSE-Student-Card.pdf). | Check that a teacher can reuse it and that students decide what they return. |
+| Phase 9, launch | Extend the [Pages checks](README.md#github-pages) to cover the proposed Learn route, real audio and mobile use. | Test both hosting paths, audible playback, Stop and accessible alternatives on phones. |
+
+The [90-day sequence](docs/learning/README.md#the-first-90-days) and
+[longer-term curriculum](docs/learning/README.md#months-4-to-12) are proposals.
+The following sections preserve the earlier planning record.
+
+## Historical planning notes
+
 Status as of 2026-09-18 (session freeze). Everything below is grounded
 in the current codebase — no roadmap item pretends an unpublished
 feature exists. Companion docs: `IMPROVEMENT_PLAN.md` (the 8-option

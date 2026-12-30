@@ -4,7 +4,24 @@ A practice engine for trumpet (and any instrument) that pairs curated
 harmonic etudes with iReal-Pro-style backing tracks, scale practice,
 and full export to MIDI / MusicXML / Score21 / MP4.
 
-**Live:** [harmonic-study-engine.vercel.app](https://harmonic-study-engine.vercel.app)
+[Open Harmonic Study Engine](https://kajica2.github.io/harmonic-study-engine/) |
+[Play mode](https://kajica2.github.io/harmonic-study-engine/play/) |
+[Vercel](https://harmonic-study-engine.vercel.app)
+
+## For students and teachers
+
+Try **One note, many shapes**. Use a hum, a single key or a tap to practise
+ending a sound while keeping the beat. The paper lesson takes seven minutes
+and requires no account, microphone or instrument.
+
+- **Students** can [read the exercise](docs/learning/student-card.md) or
+  [print the one-page card](docs/learning/HSE-Student-Card.pdf).
+- **Teachers** can [run two lessons](docs/learning/teaching-pilot.md) or
+  [print the guide and blank worksheet](docs/learning/HSE-Teaching-Pilot.pdf).
+  Give students only the card. Keep completed worksheets off GitHub.
+- **Contributors** can review the [learning and teaching plan](docs/learning/README.md)
+  and its [first engineering task](docs/learning/README.md#first-engineering-task).
+  The guided Learn experience is still in draft.
 
 ## What works
 
@@ -99,15 +116,16 @@ and full export to MIDI / MusicXML / Score21 / MP4.
 
 ## Surfaces
 
-Three user-facing surfaces, all from one repo:
+The Vercel deployment serves these routes. See [GitHub Pages](#github-pages) for project-relative URLs.
 
 | URL | Purpose | Local entry |
 |---|---|---|
 | `/` (or `https://harmonic-study-engine.vercel.app`) | Main React 19 SPA — full practice engine with personas, scales, rhythm drill | `npm run dev:vite` (port 5173) |
+| `/play` | A single shared idea with Play and Stop controls, or a link back to the app when opened without an idea | `src/components/PlaySurface.tsx` |
 | `/engine` (or `https://harmonic-study-engine.vercel.app/engine`) | Audio-reactive engine v2 (sainted-word-records) | `public/sainted-word-records.html` |
 | `/rnn` (or `https://harmonic-study-engine.vercel.app/rnn`) | Magenta RNN-driven generator | `public/rnn.html` + `public/rnn-engine.bundle.js` |
 
-The `/engine` and `/rnn` rewrites are configured in `vercel.json`.
+The `/engine`, `/rnn` and `/play` rewrites are configured in `vercel.json`.
 
 ## Documentation
 
@@ -189,7 +207,25 @@ the ddsp-import warning from printing twice during startup.
 
 ## Live deployment
 
-Two hosts, one repo:
+### GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`
+and can be started manually on that branch. It runs type checks and unit
+tests, builds the app with the repository base path, and copies the entry
+page to `dist/play/index.html` so [Play](https://kajica2.github.io/harmonic-study-engine/play/)
+survives a direct visit or refresh. Keep internal links relative to
+`import.meta.env.BASE_URL`.
+
+Before publishing, [Chromium checks](e2e/play-route.spec.ts) exercise Play
+and Stop, the empty and malformed link states, navigation home and preservation
+of the shared URL. They check control state. Audible output and physical
+phone testing remain separate [release checks](docs/learning/README.md#release-checks).
+
+To verify a release, compare [revision.txt](https://kajica2.github.io/harmonic-study-engine/revision.txt)
+with the commit from the [latest successful Pages run](https://github.com/kajica2/harmonic-study-engine/actions/workflows/pages.yml).
+GitHub Pages serves static files. The optional FastAPI backend runs separately.
+
+### Vercel and Render
 
 - **Frontend** — <https://harmonic-study-engine.vercel.app> on
   Vercel. Auto-deploys on every push to `main` via the GitHub
